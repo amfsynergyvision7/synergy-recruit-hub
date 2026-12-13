@@ -21,3 +21,19 @@ test('SEC-01 server uses canonical URL validation before auth', () => {
   assert.ok(middleware.indexOf('assertMatchingSupabaseProject(SUPABASE_URL, expectedProject)') < middleware.indexOf('const request = getRequest()'));
   assert.match(middleware, /Invalid or mismatched Supabase endpoint/);
 });
+
+const candidateFixture = readFileSync(new URL('./fixtures/batch04_candidate_mutations_isolated.sql', import.meta.url), 'utf8');
+
+test('SEC-35E candidate fixture binds role checks to the authenticated subject', () => {
+  assert.match(candidateFixture, /create or replace function security_lab\.batch04_has_role\(desired text\)/);
+  assert.match(candidateFixture, /r\.user_id=\(select auth\.uid\(\)\)/);
+  assert.doesNotMatch(candidateFixture, /batch04_has_role\(uid uuid/);
+  assert.match(candidateFixture, /revoke all on function security_lab\.batch04_has_role\(text\) from public, anon/);
+});
+test('SEC-35E candidate fixture encodes approved read and ownership mutation boundaries', () => {
+  assert.match(candidateFixture, /batch04_has_role\('recruiter'\).*batch04_has_role\('operations'\).*batch04_has_role\('finance'\)/s);
+  assert.match(candidateFixture, /assigned_recruiter=\(select auth\.uid\(\)\)/);
+  assert.match(candidateFixture, /pending admin mutation allowed/);
+  assert.match(candidateFixture, /approved admin reassignment failed/);
+  assert.match(candidateFixture, /rollback;/i);
+});
