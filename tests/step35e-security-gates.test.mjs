@@ -37,3 +37,10 @@ test('SEC-35E candidate fixture encodes approved read and ownership mutation bou
   assert.match(candidateFixture, /approved admin reassignment failed/);
   assert.match(candidateFixture, /rollback;/i);
 });
+
+test('SEC-35E candidate role helper uses a pinned definer search_path and explicit execution grants', () => {
+  assert.match(candidateFixture, /returns boolean language sql stable security definer\\s+set search_path=security_lab,pg_temp as/);
+  assert.match(candidateFixture, /revoke all on function security_lab\\.batch04_has_role\\(text\\) from public, anon/);
+  assert.match(candidateFixture, /grant execute on function security_lab\\.batch04_has_role\\(text\\) to authenticated/);
+  assert.doesNotMatch(candidateFixture, /execute\\s+format|\\bdynamic\\s+sql/i);
+});
