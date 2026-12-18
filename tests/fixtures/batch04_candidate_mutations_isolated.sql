@@ -100,5 +100,5 @@ do $$declare n int;begin
   get diagnostics n=row_count;if n<>1 then raise exception 'approved admin reassignment failed';end if;
 end$$;
 reset role;
-select 'PASS: recruiter all-read + owner mutation; finance/operations read; pending admin denied; approved admin reassignment' as result;
+select 'PASS: recruiter all-read + owner mutation; finance/operations/viewer read-only; pending admin denied; approved admin reassignment' as result;
 rollback;
