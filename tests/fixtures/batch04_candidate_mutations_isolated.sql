@@ -83,12 +83,12 @@ do $$declare n int;begin
   if n<>2 then raise exception 'operations read access missing';end if;
 end$$;
 select set_config('request.jwt.claim.sub','77777777-7777-4777-8777-777777777777',true);
-do $declare n int;begin
+do $$declare n int;begin
   select count(*) into n from security_lab.batch04_candidates;
   if n<>2 then raise exception 'viewer read access missing';end if;
   update security_lab.batch04_candidates set status='tampered';
   get diagnostics n=row_count;if n<>0 then raise exception 'viewer mutation allowed';end if;
-end$;
+end$$;
 select set_config('request.jwt.claim.sub','55555555-5555-4555-8555-555555555555',true);
 do $$declare n int;begin
   update security_lab.batch04_candidates set status='tampered';
