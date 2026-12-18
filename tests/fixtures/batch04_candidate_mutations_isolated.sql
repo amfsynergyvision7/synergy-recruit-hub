@@ -23,14 +23,16 @@ insert into security_lab.batch04_profiles values
 ('33333333-3333-4333-8333-333333333333','approved',true),
 ('44444444-4444-4444-8444-444444444444','approved',true),
 ('66666666-6666-4666-8666-666666666666','approved',true),
-('55555555-5555-4555-8555-555555555555','pending',true);
+('55555555-5555-4555-8555-555555555555','pending',true),
+('77777777-7777-4777-8777-777777777777','approved',true);
 insert into security_lab.batch04_roles values
 ('11111111-1111-4111-8111-111111111111','admin'),
 ('22222222-2222-4222-8222-222222222222','recruiter'),
 ('33333333-3333-4333-8333-333333333333','recruiter'),
 ('44444444-4444-4444-8444-444444444444','finance'),
 ('66666666-6666-4666-8666-666666666666','operations'),
-('55555555-5555-4555-8555-555555555555','admin');
+('55555555-5555-4555-8555-555555555555','admin'),
+('77777777-7777-4777-8777-777777777777','viewer');
 insert into security_lab.batch04_candidates values
 ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','Synthetic A','22222222-2222-4222-8222-222222222222','22222222-2222-4222-8222-222222222222','active'),
 ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','Synthetic B','33333333-3333-4333-8333-333333333333','33333333-3333-4333-8333-333333333333','active');
@@ -40,6 +42,7 @@ create policy batch04_read on security_lab.batch04_candidates for select to auth
   or security_lab.batch04_has_role('recruiter')
   or security_lab.batch04_has_role('operations')
   or security_lab.batch04_has_role('finance')
+  or security_lab.batch04_has_role('viewer')
 );
 create policy batch04_update on security_lab.batch04_candidates for update to authenticated using (
   security_lab.batch04_has_role('admin')
@@ -79,6 +82,13 @@ do $$declare n int;begin
   select count(*) into n from security_lab.batch04_candidates;
   if n<>2 then raise exception 'operations read access missing';end if;
 end$$;
+select set_config('request.jwt.claim.sub','77777777-7777-4777-8777-777777777777',true);
+do $declare n int;begin
+  select count(*) into n from security_lab.batch04_candidates;
+  if n<>2 then raise exception 'viewer read access missing';end if;
+  update security_lab.batch04_candidates set status='tampered';
+  get diagnostics n=row_count;if n<>0 then raise exception 'viewer mutation allowed';end if;
+end$;
 select set_config('request.jwt.claim.sub','55555555-5555-4555-8555-555555555555',true);
 do $$declare n int;begin
   update security_lab.batch04_candidates set status='tampered';
