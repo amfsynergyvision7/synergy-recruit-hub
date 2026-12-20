@@ -44,3 +44,9 @@ test('SEC-35E candidate role helper uses a pinned definer search_path and explic
   assert.match(candidateFixture, /grant execute on function security_lab\.batch04_has_role\(text\) to authenticated/);
   assert.doesNotMatch(candidateFixture, /execute\s+format|\bdynamic\s+sql/i);
 });
+
+test('SEC-35E viewer is explicitly read-only in the candidate RLS fixture', () => {
+  assert.match(candidateFixture, /or security_lab\.batch04_has_role\('viewer'\)/);
+  assert.match(candidateFixture, /if n<>2 then raise exception 'viewer read access missing'/);
+  assert.match(candidateFixture, /if n<>0 then raise exception 'viewer mutation allowed'/);
+});
