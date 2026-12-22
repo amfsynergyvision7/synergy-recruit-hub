@@ -50,3 +50,18 @@ test('SEC-35E viewer is explicitly read-only in the candidate RLS fixture', () =
   assert.match(candidateFixture, /if n<>2 then raise exception 'viewer read access missing'/);
   assert.match(candidateFixture, /if n<>0 then raise exception 'viewer mutation allowed'/);
 });
+
+const sixRoleFixture = readFileSync(new URL('./sql/step35e-six-role-synthetic-read-regression.sql', import.meta.url), 'utf8');
+
+test('SEC-35E six-role fixture binds supplied identity to auth.uid()', () => {
+  assert.match(sixRoleFixture, /where uid=auth\.uid\(\) and r\.user_id=uid/);
+  assert.match(sixRoleFixture, /set local role authenticated/i);
+  assert.match(sixRoleFixture, /reset role/i);
+  assert.match(sixRoleFixture, /rollback;/i);
+});
+
+test('SEC-35E six-role fixture denies pending and inactive identities', () => {
+  assert.match(sixRoleFixture, /pending expected 0 got/);
+  assert.match(sixRoleFixture, /inactive expected 0 got/);
+  assert.match(sixRoleFixture, /revoke execute on function security_lab\.batch_has_role\(uuid,text\) from public,anon/);
+});
