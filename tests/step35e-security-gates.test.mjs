@@ -65,3 +65,32 @@ test('SEC-35E six-role fixture denies pending and inactive identities', () => {
   assert.match(sixRoleFixture, /inactive expected 0 got/);
   assert.match(sixRoleFixture, /revoke execute on function security_lab\.batch_has_role\(uuid,text\) from public,anon/);
 });
+
+
+const rlsInventory = readFileSync(new URL('./sql/step35e-isolated-public-crm-rls-inventory.sql', import.meta.url), 'utf8');
+const grantInventory = readFileSync(new URL('./sql/step35e-isolated-public-crm-grant-inventory.sql', import.meta.url), 'utf8');
+
+test('SEC-35E public CRM RLS inventory covers the complete 19-table expected set', () => {
+  const expectedTables = [
+    'app_settings', 'audit_logs', 'billing', 'candidate_activities',
+    'candidate_stage_history', 'candidates', 'clients', 'email_log',
+    'google_integrations', 'integrations', 'interviews', 'job_openings',
+    'notifications', 'offers', 'profiles', 'submissions', 'sync_logs',
+    'user_roles', 'workflow_rules'
+  ];
+  assert.match(rlsInventory, /WITH expected\(table_name\) AS/);
+  for (const table of expectedTables) {
+    assert.match(rlsInventory, new RegExp(`['"]${table}['"]`));
+  }
+  assert.match(rlsInventory, /count\(\*\) AS expected_tables/);
+  assert.match(rlsInventory, /bool_and\(oid IS NOT NULL AND relrowsecurity AND relforcerowsecurity\)/);
+  assert.doesNotMatch(rlsInventory, /^\s*(insert|update|delete|alter|drop|grant|revoke|truncate)\b/im);
+});
+
+test('SEC-35E public CRM grant inventory remains read-only and checks anonymous lockdown', () => {
+  assert.match(grantInventory, /has_table_privilege\('anon',oid,'SELECT'\)/);
+  assert.match(grantInventory, /has_table_privilege\('anon',oid,'INSERT'\)/);
+  assert.match(grantInventory, /has_table_privilege\('authenticated',oid,'UPDATE'\)/);
+  assert.match(grantInventory, /current_anon_lockdown/);
+  assert.doesNotMatch(grantInventory, /^\s*(insert|update|delete|alter|drop|grant|revoke|truncate)\b/im);
+});
