@@ -8,9 +8,10 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
+          package-manager-cache: false
       - run: node --check tests/step35e-security-gates.test.mjs && node --check tests/security-release-gates.test.mjs && node --check tests/step35e-outbound-security.test.mjs && node --check tests/step35e-transport-gates.test.mjs && node --check tests/step35e-build-pipeline.test.mjs
       - run: npm run test:security
