@@ -3,7 +3,7 @@ on:
   push:
     branches: [security/step-35e-isolated-hardening]
 concurrency:
-  group: step35e-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   source-security-gates:
