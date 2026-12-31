@@ -22,13 +22,11 @@ Status: **NOT APPROVED FOR PRODUCTION**. This document is a working evidence reg
 - Added an isolated workflow non-deployment regression assertion on this branch. Its new commit must be independently verified by a subsequent Preview test log before counting it as passed.
 - GitHub Actions execution status remains unverified; the available commit-workflow lookup is PR-run scoped and cannot establish the push workflow conclusion.
 
-
 ## Verification checkpoint — 2026-11-15
 - Vercel isolated Preview for commit `f240256c13adba105dacf199e5a27494bcae9402` is **READY**; build logs confirm the mandatory security suite was invoked. The available log response did not expose a complete test summary, so do **not** infer a fresh test count from this Preview.
 - Isolated Supabase catalog read: all eight `security_lab` tables have RLS enabled and FORCE RLS enabled; four intentionally have zero policies.
 - Selectively reviewed `security-isolation-test/tests/fixtures/sec11_outbox_constraints_regression.sql` and **executed it** on isolated project `dhlhlasnaapzckjyvffn` inside BEGIN/ROLLBACK. Duplicate idempotency key, missing consent and external-domain recipient insertions were rejected as expected. The result reported `synthetic_held_count=1`, `max_attempts=0` before rollback. The verified fixture is now copied into `tests/sql/step35e-isolated-outbox-constraints.sql`; no live email was sent.
 - This verifies representative database constraints only; it does **not** prove SMTP delivery, retries, outbox worker authorization, or production-schema behavior. GitHub Actions completion and latest new-commit Preview remain unverified.
-
 
 ## Verification checkpoint — 2026-11-16
 - Isolated Vercel Preview for commit `097b8802a4546be3906e6f46d70a7f9c852cc95d` reports **READY**, with build logs showing `Deployment completed`. The returned events do not contain a complete TAP test summary, so no new test pass count is asserted.
@@ -55,7 +53,7 @@ Status: **NOT APPROVED FOR PRODUCTION**. This document is a working evidence reg
 - Read-only isolated Supabase catalog inspection: all eight `security_lab` ordinary tables have RLS and FORCE RLS enabled; four have zero policies. No isolated DB writes were made in this checkpoint.
 - Branch comparison: authorized branch is 58 commits ahead of `main`, zero behind, with 22 changed files. `security-isolation-test` diverges (68 commits ahead and 58 behind relative to the authorized branch); do not wholesale merge. Its extra SQL fixtures require per-file review and isolated execution.
 - Source review confirms `requireCrmRecordAccess` verifies `auth.getUser()` identity before profile, role and record queries. This is source-level verification only; negative runtime tests with distinct JWTs remain necessary.
-- **Release HOLD** remains mandatory until full synthetic CRM schema, multi-role runtime authorization, migration/rollback, audit and outbox-worker tests, independent CI results and release approvals are verified.
+- **Release HOLD** remains mandatory until full synthetic CRM schema, multi-role runtime authorization, scheduling/audit/outbox-worker tests, migration/rollback and release approvals are verified.
 
 ## Verification checkpoint — 2026-11-20
 - **GitHub Actions push CI independently verified** for commit `ae7542ae0baf0f19ed90d30821af786bf6879255`: [run #349](https://github.com/amfsynergyvision7/synergy-recruit-hub/actions/runs/44452814538) completed **success** on 2026-11-19 03:38 UTC. Job `source-security-gates` completed syntax-check and `npm run test:security` steps successfully. Retrieved job log explicitly reports **24 tests, 24 passed, 0 failed, 0 skipped**. This supersedes earlier statements that push CI was unverified, but only for this SHA and this source-level suite; no hosted UAT acceptance is implied.
@@ -64,3 +62,12 @@ Status: **NOT APPROVED FOR PRODUCTION**. This document is a working evidence reg
 - Branch comparison remains **diverged** from `security-isolation-test`: authorized branch 59 commits ahead and 68 behind. Reviewed differences by file inventory; no wholesale merge or unreviewed SQL changes were applied.
 - CI log additionally reports GitHub Actions runner Node 20 action-runtime deprecation warning for `actions/checkout@v4` and `actions/setup-node@v4`, and a `punycode` deprecation warning. Assess action upgrades separately without weakening the branch isolation gate.
 - **HOLD** remains: complete synthetic CRM schema, six-role JWT-backed runtime authorization, scheduling/audit/outbox-worker integration, migration/rollback and dependency/runtime assessment remain unverified. No production approval or deploy is implied.
+
+## Verification checkpoint — 2026-12-31
+- GitHub Actions push run [#369](https://github.com/amfsynergyvision7/synergy-recruit-hub/actions/runs/52448199259) for commit `43c35394c81203811aaafd74dd9b43855faeb08b` completed **success** on 2026-12-29. Retrieved job `source-security-gates` logs explicitly report **32 tests, 32 passed, 0 failed, 0 skipped**; all five JavaScript syntax checks also completed successfully.
+- The same log confirms `actions/checkout@v5` used `persist-credentials: false`, repository token permissions were Contents: read and Metadata: read, and the credential extraheader was removed during checkout cleanup.
+- The committed workflow source at this branch uses concurrency group `${{ github.workflow }}-${{ github.ref }}`, `cancel-in-progress: true`, a 15-minute job timeout, `contents: read`, checkout v5 and setup-node v5. The test runtime is Node 22.24.0 (`package.json` also declares Node 22.x); do not describe this as a Node 24 test-runtime migration. The log contains a Node `punycode` deprecation warning.
+- Vercel deployment `dpl_BAyWUPiZ3uHQF2cqF2YmurZ3q1AV` for the same branch and commit is **READY**. This is Preview build/deployment evidence only, not end-to-end security acceptance.
+- GitHub comparison: authorized branch is 79 commits ahead of `main`, zero behind. It is diverged from `security-isolation-test` (79 ahead, 68 behind). No merge, rebase or source import was performed in this checkpoint.
+- Supabase project `dhlhlasnaapzckjyvffn` currently reports **INACTIVE**. The Security Issues check returns `unavailable` with reason `project_not_active`; an empty findings array is therefore not a clean security assessment. Hosted SQL, current RLS/grant/trigger inspection and six-role PostgreSQL regression could not run.
+- **Release HOLD** remains. Required next steps: obtain management authorization to restore this synthetic project accepting applicable compute charges; then inspect actual 19-table RLS and grants, execute six-role authorization and outbox mutation tests, and complete hosted UAT. Do not merge/deploy to production.
