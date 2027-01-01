@@ -13,14 +13,13 @@ Status: **NOT APPROVED FOR PRODUCTION**. This document is a working evidence reg
 - Transactional, synthetic `authenticated`-role SQL checks passed: a synthetic user saw one owner-bound probe row, no other user's profile, and no candidate/job rows; authenticated users lack UPDATE privileges on `sec04_profiles.status` and `is_active`, while `full_name` remains editable.
 - Reproducible isolated SQL assertion script: `tests/sql/step35e-isolated-rls-check.sql`.
 - Outbound AI and SMTP transport modules have unconditional denial before their environment approval checks; external operations remain disabled.
-- Node regression tests are committed under `tests/`, invoked from the actual Vercel build entrypoint, and wired into `.github/workflows/step35e-security-gates.yml` using the canonical `npm run test:security` command. GitHub Actions completion has **not** been independently verified.
+- Node regression tests are committed under `tests/`, invoked from the actual Vercel build entrypoint, and wired into `.github/workflows/step35e-security-gates.yml` using the canonical `npm run test:security` command.
 
 ## Verification checkpoint — 2026-11-13
 - Vercel isolated Preview commit `8306aa07f23374f124456a683441bb88fb1a57fd` reported **READY**. Build events show the mandatory `test:security` invocation and deployment completion. This does not establish end-to-end authorization.
 - Isolated Supabase catalog inspection: eight `security_lab` ordinary tables all have `relrowsecurity=true` and `relforcerowsecurity=true`; four have zero policies. This is structural evidence, not a complete role-by-role behavioral test.
 - Compared `security-isolation-test` against this branch; its 2026-11-09 batch report describes synthetic six-role SELECT and outbox guard tests, but also explicitly says the complete CRM public schema is absent. Do not treat those results as full-schema acceptance or blindly merge fixture changes.
 - Added an isolated workflow non-deployment regression assertion on this branch. Its new commit must be independently verified by a subsequent Preview test log before counting it as passed.
-- GitHub Actions execution status remains unverified; the available commit-workflow lookup is PR-run scoped and cannot establish the push workflow conclusion.
 
 ## Verification checkpoint — 2026-11-15
 - Vercel isolated Preview for commit `f240256c13adba105dacf199e5a27494bcae9402` is **READY**; build logs confirm the mandatory security suite was invoked. The available log response did not expose a complete test summary, so do **not** infer a fresh test count from this Preview.
@@ -36,7 +35,7 @@ Status: **NOT APPROVED FOR PRODUCTION**. This document is a working evidence reg
 - Selectively reconciled the outbox mutation-guard test concept from `security-isolation-test` without merging its broad schema migrations. Full synthetic CRM schema and six-role runtime verification remain outstanding.
 
 ## Outstanding acceptance checks
-1. Obtain a confirmed GitHub Actions test conclusion and logs for the latest commit. The Vercel build independently ran the 19-test suite, but GitHub Actions execution remains unverified.
+1. Obtain a confirmed GitHub Actions test conclusion and logs for the latest commit. The Vercel build independently ran the security suite, but a fresh numeric test summary must be recorded only when visible in logs.
 2. Run integration tests against a synthetic CRM-compatible schema with `public.profiles`, `user_roles`, `candidates`, `job_openings`, `clients` and appropriate RLS, without copying production records. The current `security_lab` fixture is not a complete CRM replica.
 3. Test negative and positive authorization cases with separate synthetic identities, including role changes, profile revocation, cross-owner record reads, email recipient mismatch and server-function calls.
 4. Inspect all remaining differences from `security-isolation-test`; selectively port reviewed changes only. Do not blindly merge.
@@ -71,3 +70,12 @@ Status: **NOT APPROVED FOR PRODUCTION**. This document is a working evidence reg
 - GitHub comparison: authorized branch is 79 commits ahead of `main`, zero behind. It is diverged from `security-isolation-test` (79 ahead, 68 behind). No merge, rebase or source import was performed in this checkpoint.
 - Supabase project `dhlhlasnaapzckjyvffn` currently reports **INACTIVE**. The Security Issues check returns `unavailable` with reason `project_not_active`; an empty findings array is therefore not a clean security assessment. Hosted SQL, current RLS/grant/trigger inspection and six-role PostgreSQL regression could not run.
 - **Release HOLD** remains. Required next steps: obtain management authorization to restore this synthetic project accepting applicable compute charges; then inspect actual 19-table RLS and grants, execute six-role authorization and outbox mutation tests, and complete hosted UAT. Do not merge/deploy to production.
+
+
+## Verification checkpoint — 2027-01-01
+- GitHub Actions push run [#370](https://github.com/amfsynergyvision7/synergy-recruit-hub/actions/runs/52900356762) for commit `6b999cce22953c55cf599cf5245ecd6682dcfa7e` completed **success**. Retrieved job metadata confirms setup, checkout v5, setup-node v5, all five `node --check` commands, and `npm run test:security` completed successfully. The connector's job response did not include the test runner's numeric TAP summary; do not carry forward the prior commit's 32-test count as a fresh count for this SHA.
+- Vercel deployment `dpl_153rWH3ZmXe5DwwKW6RfczkkSyrF` for the same branch and commit is **READY**; deployment metadata confirms repository `amfsynergyvision7/synergy-recruit-hub`, branch `security/step-35e-isolated-hardening`, and exact commit SHA. This is isolated Preview deployment evidence, not end-to-end security acceptance.
+- Current branch head is `6b999cce22953c55cf599cf5245ecd6682dcfa7e`. GitHub comparison reports 80 commits ahead of `main`, zero behind. Comparison with `security-isolation-test` remains diverged: 80 ahead and 68 behind. No merge, rebase or wholesale import was performed.
+- GitHub branch metadata reports branch protection **disabled** (`protected: false`, protection `enabled: false`). This is a governance gap: CI success alone does not enforce required checks or prevent direct pushes. Enabling protection requires repository administration permissions and is not silently assumed. Request an administrator to enable required status checks and restrict direct pushes on this branch; no repository settings were changed in this checkpoint.
+- Supabase project `dhlhlasnaapzckjyvffn` remains **INACTIVE**. The current Security Issues check is `unavailable` with reason `project_not_active`; this is not a clean assessment. Hosted SQL and live catalog inspection remain blocked pending restoration authorization and applicable compute-cost acceptance.
+- **Release HOLD** remains. Next steps: obtain authorized restoration of the synthetic project, perform actual 19-table RLS/grant/trigger inspection and six-role/outbox runtime tests, and have a repository administrator enable branch protection. Do not merge/deploy to production.
